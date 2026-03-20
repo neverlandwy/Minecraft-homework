@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>📚 我的世界作业矿场</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+:root {
+  --mc-dirt:#8B6914;--mc-grass:#5D9E3A;--mc-gold:#FFD700;
+  --mc-diamond:#47EFE8;--mc-emerald:#1DBC60;--mc-redstone:#FF3030;
+  --mc-sky:#5B8DD9;--mc-night:#1A1A2E;--font:'Noto Sans SC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--mc-night);color:#fff;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 25% 38%,#fff,transparent),
+  radial-gradient(1px 1px at 52% 18%,#fff,transparent),radial-gradient(1px 1px at 68% 58%,#fff,transparent),
+  radial-gradient(1px 1px at 83% 8%,#fff,transparent),radial-gradient(1px 1px at 18% 78%,#fff,transparent),
+  radial-gradient(1px 1px at 88% 82%,#fff,transparent),radial-gradient(1px 1px at 42% 88%,#fff,transparent),
+  radial-gradient(2px 2px at 60% 72%,rgba(255,255,255,.5),transparent)}
+.ground{position:fixed;bottom:0;left:0;right:0;height:48px;z-index:0;
+  background:repeating-linear-gradient(90deg,var(--mc-grass) 0,var(--mc-grass) 32px,#4A8A2E 32px,#4A8A2E 64px);
+  border-top:4px solid #2D5E1A}
+.ground::after{content:'';position:absolute;top:4px;left:0;right:0;height:8px;
+  background:repeating-linear-gradient(90deg,var(--mc-dirt) 0,var(--mc-dirt) 32px,#7A5810 32px,#7A5810 64px)}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 12px 80px;min-height:100vh}
+
+.mc-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 18px;
+  background:#5A5A5A;border:none;border-top:3px solid #A0A0A0;border-left:3px solid #A0A0A0;
+  border-right:3px solid #2A2A2A;border-bottom:3px solid #2A2A2A;color:#fff;font-family:var(--font);
+  font-weight:700;font-size:14px;cursor:pointer;text-shadow:1px 1px 0 #000;
+  transition:transform .1s,filter .1s;user-select:none;letter-spacing:.5px}
+.mc-btn:active{border-top-color:#2A2A2A;border-left-color:#2A2A2A;border-right-color:#A0A0A0;border-bottom-color:#A0A0A0;transform:translateY(1px)}
+.mc-btn.green{background:#3A7D1F;border-top-color:#5DB83A;border-left-color:#5DB83A;border-right-color:#1A4A0A;border-bottom-color:#1A4A0A}
+.mc-btn.blue{background:#2A4A8A;border-top-color:#4A7ACC;border-left-color:#4A7ACC;border-right-color:#0A1A4A;border-bottom-color:#0A1A4A}
+.mc-btn.red{background:#8A1A1A;border-top-color:#CC4444;border-left-color:#CC4444;border-right-color:#3A0A0A;border-bottom-color:#3A0A0A}
+.mc-btn.gold{background:#7A5A00;border-top-color:#D4A017;border-left-color:#D4A017;border-right-color:#3A2A00;border-bottom-color:#3A2A00}
+.mc-btn.diamond{background:#1A5E5A;border-top-color:#47EFE8;border-left-color:#47EFE8;border-right-color:#0A2E2A;border-bottom-color:#0A2E2A}
+.mc-btn:hover{filter:brightness(1.15)}.mc-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.mc-panel{background:rgba(10,10,30,.92);border:3px solid #555;border-top-color:#888;border-left-color:#888;padding:16px;margin-bottom:12px;backdrop-filter:blur(4px)}
+.app-header{text-align:center;padding:20px 0 16px}
+.app-header h1{font-size:22px;font-weight:900;color:var(--mc-gold);text-shadow:2px 2px 0 #8B6914,0 0 20px rgba(255,215,0,.4);letter-spacing:2px;line-height:1.3}
+.app-header .subtitle{font-size:12px;color:#aaa;margin-top:4px;letter-spacing:1px}
+
+.mode-tabs{display:flex;gap:3px;margin-bottom:16px}
+.mode-tab{flex:1;padding:9px 4px;background:#333;border:2px solid #555;
+  border-top-color:#777;border-left-color:#777;border-right-color:#111;border-bottom-color:#111;
+  color:#aaa;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-shadow:1px 1px 0 #000;transition:all .15s}
+.mode-tab.active{background:#5A5A5A;color:var(--mc-gold);border-top-color:#111;border-left-color:#111;border-right-color:#888;border-bottom-color:#888}
+
+.view{display:none}.view.active{display:block}
+
+.subject-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;font-size:12px;font-weight:700;border:2px solid;text-shadow:1px 1px 0 #000}
+.subject-语文{background:#7A1A1A;border-color:#CC4444;color:#FFB0B0}
+.subject-数学{background:#1A3A7A;border-color:#4477CC;color:#B0D0FF}
+.subject-英语{background:#1A5A1A;border-color:#44AA44;color:#B0FFB0}
+.subject-道德{background:#5A3A00;border-color:#CC8800;color:#FFD080}
+.subject-体育{background:#3A1A5A;border-color:#8844CC;color:#D0B0FF}
+.subject-美术{background:#1A5A5A;border-color:#44AAAA;color:#B0FFFF}
+.subject-音乐{background:#5A1A5A;border-color:#CC44CC;color:#FFB0FF}
+.subject-其他{background:#3A3A3A;border-color:#888;color:#ddd}
+
+.hw-item{background:rgba(255,255,255,.04);border:2px solid #444;border-top-color:#666;border-left-color:#666;padding:12px;margin-bottom:8px;transition:all .3s;position:relative}
+.hw-item.done{opacity:.55;background:rgba(29,188,96,.08);border-color:#2A5A3A}
+.hw-item.done .hw-title{text-decoration:line-through;color:#888}
+.hw-header{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.hw-check{width:28px;height:28px;flex-shrink:0;background:#1A1A1A;border:3px solid #666;
+  border-top-color:#333;border-left-color:#333;border-right-color:#999;border-bottom-color:#999;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;user-select:none}
+.hw-check:hover{filter:brightness(1.3)}
+.hw-check.checked{background:#1A5A1A;border-top-color:#0A2A0A;border-left-color:#0A2A0A;border-right-color:#44AA44;border-bottom-color:#44AA44}
+.hw-info{flex:1;min-width:0}
+.hw-title{font-size:15px;font-weight:700;color:#EEE;margin-bottom:4px;line-height:1.4;word-break:break-all}
+.hw-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.timer-display{font-size:13px;font-weight:700;color:var(--mc-diamond);font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(71,239,232,.5);min-width:52px}
+.timer-controls{display:flex;gap:4px;margin-top:8px}
+.timer-btn{padding:5px 10px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:var(--font);text-shadow:1px 1px 0 #000;border-top:2px solid;border-left:2px solid;border-right:2px solid;border-bottom:2px solid;transition:filter .1s}
+.timer-btn:active{transform:translateY(1px)}
+.timer-btn.start{background:#2A6A1A;border-top-color:#4AAA2A;border-left-color:#4AAA2A;border-right-color:#0A3A0A;border-bottom-color:#0A3A0A;color:#AEF}
+.timer-btn.pause{background:#6A5A00;border-top-color:#AAA020;border-left-color:#AAA020;border-right-color:#3A2A00;border-bottom-color:#3A2A00;color:#FFE}
+.timer-btn.stop{background:#6A1A1A;border-top-color:#AA3A3A;border-left-color:#AA3A3A;border-right-color:#3A0A0A;border-bottom-color:#3A0A0A;color:#FCC}
+.timer-btn:hover{filter:brightness(1.2)}
+
+.progress-bar-wrap{background:#111;border:2px solid #333;height:8px;margin:10px 0 4px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--mc-emerald),var(--mc-diamond));transition:width .5s}
+
+.xp-panel{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(29,188,96,.1);border:2px solid #1A5A3A;margin-bottom:12px}
+.level-badge{width:44px;height:44px;flex-shrink:0;background:var(--mc-emerald);border:3px solid #0A3A1A;
+  border-top-color:#4AEE7A;border-left-color:#4AEE7A;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:8px;font-weight:700;color:#fff;text-shadow:1px 1px 0 #000}
+.level-badge .lv-num{font-size:20px;font-weight:900;line-height:1}
+.xp-info{flex:1}
+.xp-info .lv-name{font-size:13px;font-weight:700;color:var(--mc-emerald)}
+.xp-info .xp-text{font-size:11px;color:#888;margin-top:2px}
+.xp-bar-wrap{background:#111;border:2px solid #333;height:6px;margin-top:4px}
+.xp-bar-fill{height:100%;background:var(--mc-emerald);transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+
+.mc-input,.mc-textarea{width:100%;background:#0A0A1A;border:3px solid #555;
+  border-top-color:#222;border-left-color:#222;border-right-color:#888;border-bottom-color:#888;
+  color:#EEE;font-family:var(--font);font-size:14px;padding:8px 10px;outline:none;margin-bottom:8px}
+.mc-input:focus,.mc-textarea:focus{border-color:var(--mc-diamond);box-shadow:0 0 0 1px var(--mc-diamond)}
+.mc-textarea{resize:vertical;min-height:80px}
+.mc-select{width:100%;background:#0A0A1A;border:3px solid #555;border-top-color:#222;border-left-color:#222;
+  border-right-color:#888;border-bottom-color:#888;color:#EEE;font-family:var(--font);font-size:14px;
+  padding:8px 10px;outline:none;margin-bottom:8px;-webkit-appearance:none}
+.field-label{font-size:12px;font-weight:700;color:#AAA;margin-bottom:4px;letter-spacing:.5px;text-shadow:1px 1px 0 #000}
+
+.parent-hw-item{display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(255,255,255,.04);border:2px solid #444;margin-bottom:6px}
+.parent-hw-item .hw-label{flex:1;font-size:13px;color:#ddd}
+.del-btn{background:#5A1A1A;border:2px solid #AA3A3A;color:#FCC;font-size:14px;cursor:pointer;padding:2px 8px;font-family:var(--font)}
+.del-btn:hover{filter:brightness(1.3)}
+
+.sync-code-box{background:#0A0A0A;border:3px solid var(--mc-diamond);padding:12px;font-size:11px;word-break:break-all;color:var(--mc-diamond);letter-spacing:.5px;margin:8px 0;max-height:120px;overflow-y:auto;text-shadow:0 0 8px rgba(71,239,232,.4)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-card{background:rgba(255,255,255,.05);border:2px solid #444;border-top-color:#666;border-left-color:#666;padding:10px;text-align:center}
+.stat-num{font-size:26px;font-weight:900;text-shadow:2px 2px 0 #000}
+.stat-label{font-size:11px;color:#888;margin-top:2px}
+
+.history-day{margin-bottom:14px}
+.history-day-title{font-size:12px;font-weight:700;color:var(--mc-gold);border-bottom:1px solid #333;padding-bottom:4px;margin-bottom:6px;text-shadow:1px 1px 0 #000}
+.history-hw{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 8px;color:#ccc;border-left:3px solid;margin-bottom:3px}
+.history-hw.done-h{border-color:var(--mc-emerald)}.history-hw.undone-h{border-color:var(--mc-redstone);color:#888}
+.history-time{color:var(--mc-diamond);font-size:11px;font-weight:700}
+.achieve-item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.04);border:2px solid #444;margin-bottom:6px}
+.achieve-icon{font-size:24px}
+.achieve-info .achieve-name{font-size:13px;font-weight:700;color:var(--mc-gold)}
+.achieve-info .achieve-desc{font-size:11px;color:#888;margin-top:2px}
+.achieve-item.locked{opacity:.35;filter:grayscale(1)}
+
+#drop-overlay{position:fixed;inset:0;pointer-events:none;z-index:1000}
+.drop-item{position:absolute;font-size:32px;animation:dropFall 2.5s forwards;pointer-events:none;text-shadow:0 0 12px rgba(255,215,0,.8);filter:drop-shadow(0 0 8px gold)}
+@keyframes dropFall{0%{transform:translateY(-80px) rotate(0deg) scale(1.5);opacity:1}60%{opacity:1}100%{transform:translateY(120px) rotate(720deg) scale(.5);opacity:0}}
+.complete-flash{position:fixed;inset:0;pointer-events:none;z-index:999;background:radial-gradient(circle,rgba(71,239,232,.3) 0%,transparent 70%);animation:flashOut .8s forwards}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0}}
+.big-win{position:fixed;inset:0;z-index:998;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);animation:winIn .4s,winOut .5s 2.5s forwards;pointer-events:none}
+@keyframes winIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes winOut{from{opacity:1}to{opacity:0}}
+.big-win-box{background:#0A1A2A;border:4px solid var(--mc-gold);padding:24px 32px;text-align:center;box-shadow:0 0 40px rgba(255,215,0,.5),inset 0 0 20px rgba(255,215,0,.1)}
+.big-win-title{font-size:28px;font-weight:900;color:var(--mc-gold);text-shadow:2px 2px 0 #8B6914}
+.big-win-sub{font-size:16px;color:var(--mc-diamond);margin-top:8px}
+.big-win-drops{font-size:36px;margin-top:12px;letter-spacing:4px}
+
+.section-title{font-size:14px;font-weight:900;color:var(--mc-gold);text-shadow:1px 1px 0 #8B6914;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.section-title::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,#8B6914,transparent)}
+
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1A1A1A;border:2px solid var(--mc-emerald);color:var(--mc-emerald);font-size:13px;font-weight:700;padding:8px 18px;z-index:9999;animation:toastSlide 2.5s forwards;white-space:nowrap;text-shadow:0 0 8px rgba(71,239,232,.4)}
+@keyframes toastSlide{0%{opacity:0;transform:translateX(-50%) translateY(10px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0}}
+
+.subject-filters{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.filter-chip{padding:3px 10px;font-size:11px;font-weight:700;border:2px solid #555;background:#222;color:#888;cursor:pointer;transition:all .15s}
+.filter-chip.active{background:#444;color:#fff;border-color:var(--mc-gold)}
+
+.tomato-timer{text-align:center;padding:16px;margin-bottom:12px;background:rgba(255,0,0,.06);border:2px solid #5A2A2A}
+.tomato-circle{width:100px;height:100px;margin:0 auto 10px;border-radius:50%;border:6px solid #AA3333;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;background:radial-gradient(circle,#1A0A0A,#0A0A0A);box-shadow:0 0 20px rgba(255,50,50,.2)}
+.tomato-time{font-size:26px;font-weight:900;color:#FF6060;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(255,50,50,.5)}
+.tomato-label{font-size:10px;color:#888}
+.tomato-progress{position:absolute;inset:0;border-radius:50%;--pct:0;background:conic-gradient(#AA3333 calc(var(--pct)*1%),transparent 0);opacity:.3}
+
+.parse-result{background:rgba(71,239,232,.05);border:2px solid var(--mc-diamond);padding:10px;margin:8px 0;max-height:200px;overflow-y:auto}
+.parse-row{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-bottom:1px solid #222}
+.parse-row:last-child{border-bottom:none}
+.date-display{text-align:center;font-size:12px;color:#666;margin-bottom:12px;letter-spacing:1px}
+.empty-state{text-align:center;padding:30px 20px;color:#555}
+.empty-state .empty-icon{font-size:48px;margin-bottom:10px}
+.row{display:flex;gap:6px}.row>*{flex:1}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:#444}
+
+/* ══════ VILLAGE ══════ */
+.village-scene{
+  position:relative;width:100%;height:300px;overflow:hidden;
+  border:3px solid #3A5A2A;border-top-color:#5A8A3A;margin-bottom:10px;
+  background:linear-gradient(180deg,#1a2a5a 0%,#2a4a8a 35%,#2a5a3a 35%,#3a7a4a 65%,#4a8a3a 65%,#5a9a3a 100%);
+}
+.v-cloud{position:absolute;font-size:26px;animation:cloudDrift linear infinite;opacity:.65;top:16px}
+@keyframes cloudDrift{from{left:-60px}to{left:110%}}
+.v-sun{position:absolute;top:10px;right:18px;font-size:28px;filter:drop-shadow(0 0 10px #FFD700);z-index:2}
+.village-ground{position:absolute;bottom:0;left:0;right:0;height:56px;
+  background:repeating-linear-gradient(90deg,#5A9A3A 0,#5A9A3A 20px,#4A8A2A 20px,#4A8A2A 40px);
+  border-top:4px solid #2A6A1A;z-index:1}
+.village-ground::after{content:'';position:absolute;top:4px;left:0;right:0;height:9px;
+  background:repeating-linear-gradient(90deg,#8B6914 0,#8B6914 20px,#7A5810 20px,#7A5810 40px)}
+/* House */
+.v-building{position:absolute;bottom:56px;z-index:2}
+.v-house{display:flex;flex-direction:column;align-items:center}
+.v-roof{width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:18px solid;margin-bottom:-1px}
+.v-wall{width:38px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:2px solid rgba(0,0,0,.3);position:relative}
+.v-door{width:10px;height:14px;border-radius:5px 5px 0 0;background:rgba(0,0,0,.55)}
+.v-win{position:absolute;width:7px;height:7px;background:rgba(255,220,80,.35);border:1px solid rgba(255,220,80,.2);top:5px}
+.v-win.l{left:4px}.v-win.r{right:4px}
+/* Tree */
+.v-tree{position:absolute;bottom:56px;z-index:2;display:flex;flex-direction:column;align-items:center}
+.v-leaves{font-size:26px;line-height:1}
+.v-trunk{width:6px;height:12px;background:#8B6914;border:1px solid #6A4A10;margin-top:-3px}
+/* Well */
+.v-well{position:absolute;bottom:56px;z-index:2;font-size:22px;line-height:1}
+
+/* Villager */
+.villager{position:absolute;z-index:4;width:18px;cursor:default;user-select:none;
+  transition:left 3s ease-in-out;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.5))}
+.vb{display:flex;flex-direction:column;align-items:center}
+.v-h{width:13px;height:13px;border-radius:1px;border:1px solid rgba(0,0,0,.35);position:relative}
+.v-h::after{content:'';position:absolute;bottom:3px;left:3px;right:3px;height:2px;background:rgba(0,0,0,.25)}
+.v-ns{width:4px;height:5px;position:absolute;left:50%;transform:translateX(-50%);top:3px;border-radius:0 0 2px 2px;z-index:1}
+.v-bd{width:11px;height:9px;margin-top:1px;border:1px solid rgba(0,0,0,.2)}
+.v-lgs{display:flex;gap:2px;margin-top:1px}
+.v-lg{width:4px;height:6px;border-radius:0 0 2px 2px;border:1px solid rgba(0,0,0,.2)}
+@keyframes legwalk{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.villager.walking .v-lg:first-child{animation:legwalk .5s ease-in-out infinite}
+.villager.walking .v-lg:last-child{animation:legwalk .5s ease-in-out infinite .25s}
+
+/* Iron Golem */
+.golem{position:absolute;z-index:5;width:26px;cursor:default;user-select:none;
+  transition:left 2s ease-in-out;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.6))}
+.gb{display:flex;flex-direction:column;align-items:center}
+.g-h{width:17px;height:15px;background:#9A9A9A;border:2px solid #5A5A5A;border-top-color:#C0C0C0;border-left-color:#C0C0C0;position:relative}
+.g-h::before{content:'🌸';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px}
+.g-h::after{content:'';position:absolute;bottom:3px;left:3px;width:11px;height:3px;background:#FF5555;border-radius:1px}
+.g-mid{display:flex;align-items:flex-start;gap:0}
+.g-arm{width:6px;height:18px;background:#7A7A7A;border:1px solid #4A4A4A;border-top-color:#9A9A9A;margin-top:2px}
+.g-torso{width:20px;height:16px;background:#8A8A8A;border:2px solid #4A4A4A;border-top-color:#B0B0B0;border-left-color:#B0B0B0}
+.g-lgs{display:flex;gap:2px;margin-top:1px}
+.g-lg{width:8px;height:13px;background:#7A7A7A;border:1px solid #4A4A4A;border-top-color:#9A9A9A}
+@keyframes glegwalk{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.golem.walking .g-lg:first-child{animation:glegwalk .7s ease-in-out infinite}
+.golem.walking .g-lg:last-child{animation:glegwalk .7s ease-in-out infinite .35s}
+@keyframes gattack{0%{transform:rotate(0)}30%{transform:rotate(-50deg)}70%{transform:rotate(20deg)}100%{transform:rotate(0)}}
+.golem.attacking .g-arm:first-child{animation:gattack .4s ease-in-out}
+
+/* Zombie */
+.zombie{position:absolute;z-index:4;width:18px;cursor:default;user-select:none;
+  transition:left 1.8s linear;filter:drop-shadow(0 0 6px rgba(0,200,0,.5))}
+.zb{display:flex;flex-direction:column;align-items:center;position:relative}
+.z-h{width:13px;height:13px;background:#2A5A2A;border:2px solid #1A3A1A;border-top-color:#3A7A3A;position:relative}
+.z-h::after{content:'😵';position:absolute;top:-3px;left:-1px;font-size:12px}
+.z-bd{width:11px;height:9px;background:#1A4A1A;border:1px solid #0A2A0A;margin-top:1px}
+.z-arms{display:flex;justify-content:space-between;width:22px;margin-top:-4px;position:relative;z-index:-1}
+.z-arm{width:4px;height:11px;background:#2A5A2A;border:1px solid #1A3A1A}
+.z-arm:first-child{transform:rotate(-50deg);transform-origin:top right}
+.z-arm:last-child{transform:rotate(50deg);transform-origin:top left}
+.z-lgs{display:flex;gap:2px;margin-top:1px}
+.z-lg{width:4px;height:7px;background:#1A3A1A;border:1px solid #0A2A0A}
+@keyframes zlwalk{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.zombie.walking .z-lg:first-child{animation:zlwalk .35s ease-in-out infinite}
+.zombie.walking .z-lg:last-child{animation:zlwalk .35s ease-in-out infinite .175s}
+@keyframes zdie{0%{opacity:1;transform:scaleY(1)}50%{transform:scaleY(.3) rotate(15deg)}100%{opacity:0;transform:scaleY(0)}}
+.zombie.dying{animation:zdie .7s forwards}
+@keyframes zhit{0%,100%{filter:drop-shadow(0 0 6px rgba(0,200,0,.5))}50%{filter:drop-shadow(0 0 10px #FF4444) brightness(2)}}
+.zombie.hit{animation:zhit .3s}
+
+@keyframes spawnPop{0%{transform:scale(0) translateY(-20px);opacity:0}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:1}}
+.spawning{animation:spawnPop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+
+.vpart{position:absolute;pointer-events:none;font-size:14px;animation:vpartRise 1s forwards;z-index:9}
+@keyframes vpartRise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-36px) scale(.5)}}
+
+.village-info{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;background:rgba(0,0,0,.6);border:2px solid #3A5A2A;margin-bottom:10px;font-size:12px}
+.vi-item{display:flex;align-items:center;gap:3px;color:#ccc}
+.vi-item b{color:var(--mc-gold)}
+
+.event-log{background:rgba(0,0,0,.7);border:2px solid #333;padding:6px 10px;max-height:72px;overflow-y:auto;font-size:11px;color:#aaa;line-height:1.7;margin-bottom:10px}
+.ev-line{border-bottom:1px solid rgba(255,255,255,.04);padding:1px 0}
+.ev-line:last-child{color:#ddf}
+
+@keyframes bannerAnim{0%{opacity:0;transform:translateX(-50%) translateY(-20px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+.milestone-banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(10,10,30,.95);border:2px solid var(--mc-gold);padding:5px 14px;font-size:12px;font-weight:700;color:var(--mc-gold);white-space:nowrap;text-shadow:0 0 8px rgba(255,215,0,.5);animation:bannerAnim 3s forwards;pointer-events:none;z-index:12}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="ground"></div>
+<div id="drop-overlay"></div>
+
+<div id="app">
+  <div class="app-header">
+    <h1>⛏️ 作业矿场 📚</h1>
+    <div class="subtitle">每完成一项，村庄就成长一次！</div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('child')">🎮 冒险</button>
+    <button class="mode-tab" onclick="switchMode('village')">🏘️ 村庄</button>
+    <button class="mode-tab" onclick="switchMode('parent')">📋 家长</button>
+  </div>
+
+  <!-- ══ CHILD ══ -->
+  <div id="view-child" class="view active">
+    <div class="xp-panel">
+      <div class="level-badge"><span style="font-size:9px">等级</span><span class="lv-num" id="lv-num">1</span></div>
+      <div class="xp-info">
+        <div class="lv-name" id="lv-name">🪨 新手矿工</div>
+        <div class="xp-text" id="xp-text">XP: 0 / 20</div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+      </div>
+      <button class="mc-btn" style="font-size:11px;padding:6px 8px" onclick="showView('stats')">📊</button>
+    </div>
+    <div class="date-display" id="child-date"></div>
+    <div class="subject-filters" id="subject-filters"><div class="filter-chip active" onclick="filterSubject('全部',this)">全部</div></div>
+    <div class="mc-panel" style="padding:10px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;color:#aaa">今日进度</span>
+        <span style="font-size:12px;font-weight:700;color:var(--mc-gold)" id="progress-text">0 / 0</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div id="hw-list"></div>
+    <div id="tomato-section" style="display:none">
+      <div class="section-title">🍅 专注番茄钟</div>
+      <div class="tomato-timer">
+        <div class="tomato-circle">
+          <div class="tomato-progress" id="tomato-progress"></div>
+          <div class="tomato-time" id="tomato-display">25:00</div>
+          <div class="tomato-label" id="tomato-label">专注时间</div>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+          <button class="mc-btn green" onclick="tomatoAction('start')">▶ 开始</button>
+          <button class="mc-btn gold"  onclick="tomatoAction('pause')">⏸ 暂停</button>
+          <button class="mc-btn red"   onclick="tomatoAction('reset')">⏹ 重置</button>
+          <button class="mc-btn" onclick="document.getElementById('tomato-section').style.display='none'">✕</button>
+        </div>
+        <div style="font-size:11px;color:#666;margin-top:8px">专注25分钟，休息5分钟 🧘</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+      <button class="mc-btn" onclick="document.getElementById('tomato-section').style.display='block'">🍅 番茄钟</button>
+      <button class="mc-btn" onclick="showView('sync')">📥 导入作业</button>
+    </div>
+  </div>
+
+  <!-- ══ VILLAGE ══ -->
+  <div id="view-village" class="view">
+    <div class="section-title">🏘️ 我的村庄</div>
+    <div class="village-info">
+      <div class="vi-item">👨‍🌾 村民 <b id="vi-v">0</b></div>
+      <div class="vi-item">🤖 傀儡 <b id="vi-g">0</b></div>
+      <div class="vi-item">🧟 僵尸 <b id="vi-z">0</b></div>
+      <div class="vi-item">⭐ 等级 <b id="vi-lv">1</b></div>
+    </div>
+    <div class="village-scene" id="vscene">
+      <div class="village-ground"></div>
+    </div>
+    <div class="event-log" id="event-log"><div class="ev-line">🌅 村庄初始化，等待你完成作业…</div></div>
+    <div class="mc-panel" style="padding:10px 12px">
+      <div style="font-size:12px;color:#aaa;line-height:1.9">
+        🎯 <b style="color:var(--mc-gold)">村庄成长规则</b><br>
+        • 完成1项作业 → 升1级 → 刷新1位村民<br>
+        • 村民每达 10/20/30… → 50%概率铁傀儡，50%概率僵尸入侵<br>
+        • 铁傀儡自动追击并消灭僵尸<br>
+        • ↩️ 撤销完成 → 村民离村，XP 同步归还
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ STATS ══ -->
+  <div id="view-stats" class="view">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <button class="mc-btn" onclick="showView('child')">← 返回</button>
+      <span class="section-title" style="flex:1">📊 任务统计</span>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="section-title">🏆 成就</div>
+    <div id="achievements-list"></div>
+    <div class="section-title" style="margin-top:12px">📅 历史</div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- ══ SYNC ══ -->
+  <div id="view-sync" class="view">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <button class="mc-btn" onclick="showView('child')">← 返回</button>
+      <span class="section-title" style="flex:1">📥 导入作业码</span>
+    </div>
+    <div class="mc-panel">
+      <div class="field-label">粘贴家长生成的今日作业码：</div>
+      <textarea class="mc-textarea" id="import-code" placeholder="把作业码粘贴到这里…" style="height:120px;font-size:11px"></textarea>
+      <button class="mc-btn green" style="width:100%" onclick="importCode()">⛏️ 导入作业！</button>
+    </div>
+  </div>
+
+  <!-- ══ PARENT ══ -->
+  <div id="view-parent" class="view">
+    <div class="date-display" id="parent-date"></div>
+    <div class="section-title">🔍 快速解析（钉钉粘贴）</div>
+    <div class="mc-panel">
+      <div class="field-label">粘贴钉钉作业内容，自动拆分：</div>
+      <textarea class="mc-textarea" id="parse-input" placeholder="例如：&#10;语文：抄写第12课生字各3遍&#10;数学：练习册p18-19&#10;英语：听读Unit3单词10遍"></textarea>
+      <button class="mc-btn diamond" style="width:100%;margin-bottom:6px" onclick="parseHomework()">✨ 智能解析</button>
+      <div id="parse-preview" style="display:none">
+        <div class="field-label" style="color:var(--mc-diamond)">解析结果（点击＋添加）：</div>
+        <div class="parse-result" id="parse-result-list"></div>
+        <button class="mc-btn green" style="width:100%;margin-top:6px" onclick="addAllParsed()">✅ 全部添加</button>
+      </div>
+    </div>
+    <div class="section-title">✏️ 手动添加</div>
+    <div class="mc-panel">
+      <div class="row">
+        <div><div class="field-label">学科</div>
+          <select class="mc-select" id="new-subject">
+            <option>语文</option><option>数学</option><option>英语</option>
+            <option>道德</option><option>体育</option><option>美术</option><option>音乐</option><option>其他</option>
+          </select></div>
+        <div><div class="field-label">预计时间(分钟)</div>
+          <input class="mc-input" type="number" id="new-duration" placeholder="20" min="1" max="120" value="20"></div>
+      </div>
+      <div class="field-label">作业内容</div>
+      <input class="mc-input" id="new-title" placeholder="作业具体内容…" style="margin-bottom:10px">
+      <button class="mc-btn green" style="width:100%" onclick="addHomework()">＋ 添加作业</button>
+    </div>
+    <div class="section-title">📋 今日作业列表</div>
+    <div id="parent-hw-list"></div>
+    <div class="section-title">📁 常用模板</div>
+    <div class="mc-panel">
+      <div class="row" style="margin-bottom:8px">
+        <input class="mc-input" id="template-name" placeholder="模板名称（如：普通工作日）" style="margin-bottom:0">
+        <button class="mc-btn gold" onclick="saveTemplate()">💾 保存</button>
+      </div>
+      <div id="template-list"></div>
+    </div>
+    <div class="section-title">📤 生成孩子作业码</div>
+    <div class="mc-panel">
+      <button class="mc-btn diamond" style="width:100%;margin-bottom:8px" onclick="generateCode()">🔑 生成今日作业码</button>
+      <div id="sync-code-display" style="display:none">
+        <div class="sync-code-box" id="sync-code-text"></div>
+        <div class="row" style="margin-top:6px">
+          <button class="mc-btn" onclick="copyCode()">📋 复制</button>
+          <button class="mc-btn green" onclick="shareCode()">📤 分享</button>
+        </div>
+        <div style="font-size:11px;color:#666;margin-top:6px;text-align:center">复制后发给孩子粘贴到「导入作业」即可</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════ CONSTANTS ═══════════════════════
+const DROPS=['💎','⚔️','🪙','🏆','🌟','💰','🔮','🎯','🛡️','🪄','💍','🗝️','🎖️','🧲'];
+const LEVEL_NAMES=[[1,'🪨 新手矿工'],[3,'🌲 木材采集者'],[5,'⛏️ 熟练矿工'],[8,'🏹 弓箭手'],[12,'⚔️ 铁剑勇士'],[18,'🛡️ 钻石护卫'],[25,'🔮 附魔法师'],[35,'🏰 城堡卫士'],[50,'🌟 传说英雄'],[99,'👑 世界之主']];
+const VTYPES=[
+  {skin:'#C8956C',robe:'#8B4513',name:'农民'},
+  {skin:'#C8956C',robe:'#4A5A9A',name:'图书馆员'},
+  {skin:'#C8956C',robe:'#8A4A1A',name:'铁匠'},
+  {skin:'#FFCC88',robe:'#1A6A3A',name:'牧师'},
+  {skin:'#FFCC88',robe:'#AA6622',name:'商人'},
+  {skin:'#C8956C',robe:'#663399',name:'渔夫'},
+];
+const HOUSES=[{x:18,c:'#8B4513',rc:'#CC3333'},{x:90,c:'#5A3A10',rc:'#3355AA'},{x:300,c:'#7A4520',rc:'#449944'},{x:370,c:'#4A2A0A',rc:'#BB5522'}];
+const TREES=[{x:190},{x:230}];
+
+// ═══════════════════════ STATE ════════════════════════════
+// XP is ALWAYS computed from hw.done (fully reversible, never stored)
+let state={
+  homeworks:[], date:todayStr(), history:{}, templates:[],
+  village:{villagers:[],golems:[],zombies:[],milestone:0},
+};
+let timers={};
+let tomatoTimer=null,tomatoElapsed=0,tomatoRunning=false,tomatoMode='work';
+const TW=25*60,TB=5*60;
+let parsedItems=[];
+let ventities={};  // id -> DOM el
+let vtick=null;
+
+// ═══════════════════════ PERSISTENCE ═════════════════════
+function save(){try{localStorage.setItem('mchw3',JSON.stringify(state));}catch(e){}}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem('mchw3')||'null');
+    if(d){
+      state={...state,...d};
+      if(!state.village)state.village={villagers:[],golems:[],zombies:[],milestone:0};
+      if(state.date!==todayStr()){archiveToday(state.date);state.date=todayStr();state.homeworks=[];save();}
+    }
+  }catch(e){}
+}
+function archiveToday(dt){
+  if(state.homeworks.length>0){
+    state.history[dt]=state.homeworks.map(h=>({subject:h.subject,title:h.title,done:h.done,elapsed:h.elapsed}));
+    const keys=Object.keys(state.history).sort().slice(-30);
+    const t={};keys.forEach(k=>t[k]=state.history[k]);state.history=t;
+  }
+}
+
+// ═══════════════════════ UTILS ═══════════════════════════
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function formatDate(s){const d=new Date(s);return`${d.getMonth()+1}月${d.getDate()}日 (${['日','一','二','三','四','五','六'][d.getDay()]})`}
+function fmtTime(s){const m=Math.floor(s/60),x=s%60;return`${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`}
+function uid(){return Math.random().toString(36).slice(2,9)}
+
+// XP = 10 per done task (today + history), +50 per fully complete day
+function computeXP(){
+  let xp=state.homeworks.filter(h=>h.done).length*10;
+  Object.values(state.history||{}).forEach(day=>{
+    xp+=day.filter(h=>h.done).length*10;
+    if(day.length>0&&day.every(h=>h.done))xp+=50;
+  });
+  return xp;
+}
+function getLevel(xp){
+  let lv=1,name=LEVEL_NAMES[0][1];
+  for(const[r,n]of LEVEL_NAMES){if(xp>=r*10){lv=r;name=n;}}
+  return{lv,name};
+}
+
+// ═══════════════════════ MODE SWITCH ═════════════════════
+function switchMode(mode){
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&mode==='child')||(i===1&&mode==='village')||(i===2&&mode==='parent')));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  if(mode==='child'){document.getElementById('view-child').classList.add('active');renderChild();}
+  else if(mode==='village'){document.getElementById('view-village').classList.add('active');initVillage();}
+  else{document.getElementById('view-parent').classList.add('active');renderParent();}
+}
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  if(v==='stats')renderStats();
+  if(v==='village')initVillage();
+}
+
+// ═══════════════════════ CHILD RENDER ════════════════════
+function renderChild(){
+  document.getElementById('child-date').textContent=formatDate(todayStr());
+  renderXP();renderFilters();renderHWList();renderProgress();
+}
+function renderXP(){
+  const xp=computeXP();const{lv,name}=getLevel(xp);
+  const base=lv*10,next=(lv+1)*10;
+  const pct=Math.min(100,((xp-base)/(next-base))*100);
+  document.getElementById('lv-num').textContent=lv;
+  document.getElementById('lv-name').textContent=name;
+  document.getElementById('xp-text').textContent=`XP: ${xp} / ${next}`;
+  document.getElementById('xp-bar').style.width=pct+'%';
+}
+function renderFilters(){
+  const ss=[...new Set(state.homeworks.map(h=>h.subject))];
+  const wrap=document.getElementById('subject-filters');
+  const cur=wrap.querySelector('.active')?.textContent||'全部';
+  wrap.innerHTML=`<div class="filter-chip ${cur==='全部'?'active':''}" onclick="filterSubject('全部',this)">全部</div>`;
+  ss.forEach(s=>wrap.innerHTML+=`<div class="filter-chip ${cur===s?'active':''}" onclick="filterSubject('${s}',this)">${s}</div>`);
+}
+function filterSubject(s,el){document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderHWList();}
+function getCurFilter(){return document.querySelector('.filter-chip.active')?.textContent||'全部'}
+function renderHWList(){
+  const list=document.getElementById('hw-list');
+  let hw=state.homeworks;const f=getCurFilter();
+  if(f!=='全部')hw=hw.filter(h=>h.subject===f);
+  if(hw.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">📦</div><p>还没有作业，或让家长添加！</p></div>';return;}
+  list.innerHTML=hw.map(h=>hwHTML(h)).join('');
+}
+function hwHTML(h){
+  const t=timers[h.id]||{elapsed:h.elapsed||0,running:false};
+  return`<div class="hw-item ${h.done?'done':''}" id="hw-${h.id}">
+    <div class="hw-header">
+      <div class="hw-check ${h.done?'checked':''}" onclick="toggleDone('${h.id}')">${h.done?'✅':''}</div>
+      <div class="hw-info">
+        <div class="hw-title">${h.title}</div>
+        <div class="hw-meta">
+          <span class="subject-badge subject-${h.subject}">${h.subject}</span>
+          ${h.duration?`<span style="font-size:11px;color:#666">预计${h.duration}分钟</span>`:''}
+          <span class="timer-display" id="timer-${h.id}">${fmtTime(t.elapsed)}</span>
+        </div>
+      </div>
+    </div>
+    ${!h.done?`<div class="timer-controls">
+      <button class="timer-btn ${t.running?'pause':'start'}" onclick="timerToggle('${h.id}')">${t.running?'⏸ 暂停':'▶ 开始'}</button>
+      <button class="timer-btn stop" onclick="timerStop('${h.id}')">⏹ 停止</button>
+    </div>`:''}
+  </div>`;}
+function renderProgress(){
+  const tot=state.homeworks.length,dn=state.homeworks.filter(h=>h.done).length;
+  document.getElementById('progress-text').textContent=`${dn} / ${tot}`;
+  document.getElementById('progress-bar').style.width=tot?(dn/tot*100)+'%':'0%';
+}
+
+// ═══════════════════════ TIMER ════════════════════════════
+function timerToggle(id){
+  if(!timers[id])timers[id]={elapsed:0,running:false};
+  const t=timers[id];
+  if(t.running){clearInterval(t.interval);t.running=false;}
+  else{t.running=true;t.interval=setInterval(()=>{t.elapsed++;const el=document.getElementById('timer-'+id);if(el)el.textContent=fmtTime(t.elapsed);const hw=state.homeworks.find(h=>h.id===id);if(hw)hw.elapsed=t.elapsed;},1000);}
+  const item=document.getElementById('hw-'+id);
+  if(item){const b=item.querySelector('.timer-btn');if(b){b.className=`timer-btn ${t.running?'pause':'start'}`;b.textContent=t.running?'⏸ 暂停':'▶ 开始';}}
+}
+function timerStop(id){
+  if(timers[id]){clearInterval(timers[id].interval);timers[id]={elapsed:0,running:false};}
+  const hw=state.homeworks.find(h=>h.id===id);if(hw)hw.elapsed=0;
+  const el=document.getElementById('timer-'+id);if(el)el.textContent=fmtTime(0);
+  const item=document.getElementById('hw-'+id);if(item){const b=item.querySelector('.timer-btn');if(b){b.className='timer-btn start';b.textContent='▶ 开始';}}
+}
+
+// ═══════════════════════ TOGGLE DONE (REVERSIBLE) ════════
+function toggleDone(id){
+  const hw=state.homeworks.find(h=>h.id===id);if(!hw)return;
+  if(hw.done){
+    hw.done=false;
+    villageRemove();
+    showToast('↩️ 已撤销，XP 自动归还');
+  } else {
+    hw.done=true;
+    if(timers[id]){clearInterval(timers[id].interval);timers[id].running=false;}
+    spawnDrops(id);
+    villageAdd();
+    checkAllDone();
+  }
+  save();renderChild();renderXP();updateVillageInfo();
+}
+
+// ═══════════════════════ DROPS ═══════════════════════════
+function spawnDrops(id){
+  const item=document.getElementById('hw-'+id);
+  const ov=document.getElementById('drop-overlay');
+  const fl=document.createElement('div');fl.className='complete-flash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),800);
+  for(let i=0;i<4;i++){setTimeout(()=>{const el=document.createElement('div');el.className='drop-item';el.textContent=DROPS[Math.floor(Math.random()*DROPS.length)];const r=item?item.getBoundingClientRect():{left:window.innerWidth/2,top:window.innerHeight/2};el.style.left=(r.left+r.width/2-16+(Math.random()-.5)*80)+'px';el.style.top=(r.top+(Math.random()-.5)*20)+'px';ov.appendChild(el);setTimeout(()=>el.remove(),2500);},i*110);}
+  showToast('💎 获得掉落奖励！+10 XP');
+}
+function checkAllDone(){
+  if(state.homeworks.length>0&&state.homeworks.every(h=>h.done)){
+    setTimeout(()=>{
+      const win=document.createElement('div');win.className='big-win';
+      const drops=Array.from({length:5},()=>DROPS[Math.floor(Math.random()*DROPS.length)]).join(' ');
+      win.innerHTML=`<div class="big-win-box"><div class="big-win-title">🎉 全部完成！</div><div class="big-win-sub">今天任务全搞定，太棒了！</div><div class="big-win-drops">${drops}</div><div style="font-size:13px;color:#aaa;margin-top:8px">+50 全勤 XP！</div></div>`;
+      document.body.appendChild(win);setTimeout(()=>{win.remove();save();},3100);
+    },500);
+  }
+}
+
+// ═══════════════════════ TOMATO ══════════════════════════
+function tomatoAction(a){
+  if(a==='start'){if(tomatoRunning)return;tomatoRunning=true;tomatoTimer=setInterval(()=>{tomatoElapsed++;const total=tomatoMode==='work'?TW:TB;const rem=total-tomatoElapsed;if(rem<=0){clearInterval(tomatoTimer);tomatoRunning=false;tomatoElapsed=0;if(tomatoMode==='work'){tomatoMode='break';showToast('🎉 专注完成！休息5分钟！');}else{tomatoMode='work';showToast('⛏️ 休息结束，继续加油！');}updateTomato();return;}updateTomato(total-tomatoElapsed);},1000);}
+  else if(a==='pause'){clearInterval(tomatoTimer);tomatoRunning=false;}
+  else{clearInterval(tomatoTimer);tomatoRunning=false;tomatoElapsed=0;tomatoMode='work';updateTomato();}
+}
+function updateTomato(rem){
+  const tot=tomatoMode==='work'?TW:TB;const r=rem!==undefined?rem:tot;
+  document.getElementById('tomato-display').textContent=fmtTime(r);
+  document.getElementById('tomato-label').textContent=tomatoMode==='work'?'专注时间':'休息时间';
+  document.getElementById('tomato-progress').style.setProperty('--pct',((tot-r)/tot*100));
+}
+
+// ═══════════════════════════════════════════════════════════
+// ════════════════  VILLAGE SYSTEM  ═════════════════════════
+// ═══════════════════════════════════════════════════════════
+
+function initVillage(){
+  const sc=document.getElementById('vscene');
+  // Clear dynamic entities
+  sc.querySelectorAll('.villager,.golem,.zombie,.v-cloud,.v-sun,.v-building,.v-tree,.v-well').forEach(e=>e.remove());
+  ventities={};
+  if(vtick){clearInterval(vtick);vtick=null;}
+
+  // Sun
+  const sun=document.createElement('div');sun.className='v-sun';sun.textContent='☀️';sc.appendChild(sun);
+
+  // Clouds
+  [0,1].forEach(i=>{const c=document.createElement('div');c.className='v-cloud';c.textContent=i?'🌥️':'☁️';c.style.top=(18+i*12)+'px';c.style.animationDuration=(16+i*9)+'s';c.style.animationDelay=(-i*5)+'s';sc.appendChild(c);});
+
+  // Houses
+  HOUSES.forEach(h=>{
+    const b=document.createElement('div');b.className='v-building';b.style.left=h.x+'px';
+    b.innerHTML=`<div class="v-house"><div class="v-roof" style="border-bottom-color:${h.rc}"></div><div class="v-wall" style="background:${h.c}"><div class="v-win l"></div><div class="v-win r"></div><div class="v-door"></div></div></div>`;
+    sc.appendChild(b);
+  });
+  // Trees
+  TREES.forEach(t=>{const el=document.createElement('div');el.className='v-tree';el.style.left=t.x+'px';el.innerHTML='<div class="v-leaves">🌲</div><div class="v-trunk"></div>';sc.appendChild(el);});
+  // Well
+  const w=document.createElement('div');w.className='v-well';w.style.left='165px';w.textContent='🪣';sc.appendChild(w);
+
+  // Restore entities
+  state.village.villagers.forEach(v=>addVillagerEl(v,false));
+  state.village.golems.forEach(g=>addGolemEl(g,false));
+  state.village.zombies.forEach(z=>addZombieEl(z,false));
+
+  updateVillageInfo();
+  vtick=setInterval(villageTick,2200);
+  villageTick();
+}
+
+function updateVillageInfo(){
+  const xp=computeXP();const{lv}=getLevel(xp);
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set('vi-v',state.village.villagers.length);
+  set('vi-g',state.village.golems.length);
+  set('vi-z',state.village.zombies.length);
+  set('vi-lv',lv);
+}
+
+// ── Villager HTML ──
+function villagerInner(v){
+  const t=VTYPES[v.ti]||VTYPES[0];
+  return`<div class="vb"><div class="v-h" style="background:${t.skin}"><div class="v-ns" style="background:${t.skin}"></div></div><div class="v-bd" style="background:${t.robe}"></div><div class="v-lgs"><div class="v-lg" style="background:${t.robe}"></div><div class="v-lg" style="background:${t.robe}"></div></div></div>`;
+}
+function addVillagerEl(v,anim){
+  const sc=document.getElementById('vscene');if(!sc)return;
+  const el=document.createElement('div');
+  el.className='villager walking'+(anim?' spawning':'');
+  el.id='ve-'+v.id;el.style.bottom=(60+Math.random()*8)+'px';el.style.left=v.x+'px';
+  el.innerHTML=villagerInner(v);sc.appendChild(el);ventities[v.id]=el;
+}
+
+// ── Golem HTML ──
+function addGolemEl(g,anim){
+  const sc=document.getElementById('vscene');if(!sc)return;
+  const el=document.createElement('div');
+  el.className='golem walking'+(anim?' spawning':'');
+  el.id='ve-'+g.id;el.style.bottom=(58+Math.random()*4)+'px';el.style.left=g.x+'px';
+  el.innerHTML='<div class="gb"><div class="g-h"></div><div class="g-mid"><div class="g-arm"></div><div class="g-torso"></div><div class="g-arm"></div></div><div class="g-lgs"><div class="g-lg"></div><div class="g-lg"></div></div></div>';
+  sc.appendChild(el);ventities[g.id]=el;
+}
+
+// ── Zombie HTML ──
+function addZombieEl(z,anim){
+  const sc=document.getElementById('vscene');if(!sc)return;
+  const el=document.createElement('div');
+  el.className='zombie walking'+(anim?' spawning':'');
+  el.id='ve-'+z.id;el.style.bottom=(58+Math.random()*4)+'px';el.style.left=z.x+'px';
+  el.innerHTML='<div class="zb"><div class="z-h"></div><div class="z-bd"></div><div class="z-arms"><div class="z-arm"></div><div class="z-arm"></div></div><div class="z-lgs"><div class="z-lg"></div><div class="z-lg"></div></div></div>';
+  sc.appendChild(el);ventities[z.id]=el;
+}
+
+// ── Tick ──
+function villageTick(){
+  // Move villagers
+  state.village.villagers.forEach(v=>{
+    const spd=(Math.random()<.5?1:-1)*(18+Math.random()*35);
+    v.x=Math.max(8,Math.min(435,v.x+spd));
+    const el=ventities[v.id];if(el){el.style.left=v.x+'px';el.style.transform=spd<0?'scaleX(-1)':'scaleX(1)';}
+  });
+
+  // Move golems, check zombies
+  state.village.golems.forEach(g=>{
+    let spd=(Math.random()<.5?1:-1)*(10+Math.random()*18);
+    if(state.village.zombies.length>0){
+      const cl=state.village.zombies.reduce((a,b)=>Math.abs(b.x-g.x)<Math.abs(a.x-g.x)?b:a,state.village.zombies[0]);
+      const dist=Math.abs(cl.x-g.x);
+      spd=g.x<cl.x?16:-16;
+      if(dist<28){
+        const el=ventities[g.id];
+        if(el){el.classList.add('attacking');setTimeout(()=>el.classList.remove('attacking'),400);}
+        hitZombie(cl.id);
+      }
+    }
+    g.x=Math.max(8,Math.min(435,g.x+spd));
+    const el=ventities[g.id];if(el){el.style.left=g.x+'px';el.style.transform=spd<0?'scaleX(-1)':'scaleX(1)';}
+  });
+
+  // Move zombies toward nearest villager
+  state.village.zombies.forEach(z=>{
+    if(z.dead)return;
+    let tx=220;
+    if(state.village.villagers.length>0){const t=state.village.villagers[Math.floor(Math.random()*state.village.villagers.length)];tx=t.x;}
+    const spd=z.x<tx?11:-11;
+    z.x=Math.max(0,Math.min(440,z.x+spd));
+    const el=ventities[z.id];if(el){el.style.left=z.x+'px';el.style.transform=spd<0?'scaleX(-1)':'scaleX(1)';}
+  });
+}
+
+function hitZombie(zid){
+  const z=state.village.zombies.find(z=>z.id===zid);if(!z||z.dead)return;
+  z.hp=(z.hp||3)-1;
+  const el=ventities[zid];if(el){el.classList.add('hit');setTimeout(()=>el&&el.classList.remove('hit'),300);}
+  if(z.hp<=0){
+    z.dead=true;
+    state.village.zombies=state.village.zombies.filter(z=>z.id!==zid);
+    if(el){el.classList.add('dying');setTimeout(()=>{el.remove();delete ventities[zid];},700);}
+    addLog('⚔️ 铁傀儡消灭了僵尸！村庄安全了！');
+    spawnPart(z.x,'💥');
+    updateVillageInfo();save();
+  }
+}
+
+function spawnPart(x,emoji){
+  const sc=document.getElementById('vscene');if(!sc)return;
+  const p=document.createElement('div');p.className='vpart';p.textContent=emoji;
+  p.style.cssText=`left:${Math.max(0,Math.min(440,x))}px;bottom:80px`;
+  sc.appendChild(p);setTimeout(()=>p.remove(),1000);
+}
+
+// ── Add villager on task complete ──
+function villageAdd(){
+  const v={id:uid(),ti:Math.floor(Math.random()*VTYPES.length),x:60+Math.random()*340};
+  state.village.villagers.push(v);
+  addVillagerEl(v,true);
+  const n=state.village.villagers.length;
+  const tname=VTYPES[v.ti].name;
+  addLog(`👨‍🌾 ${tname}入住！（共${n}名村民）`);
+  showBanner(`🏠 +1 ${tname} 入住！`);
+  // Milestone
+  if(n%10===0&&n>state.village.milestone){
+    state.village.milestone=n;
+    setTimeout(()=>triggerMilestone(n),900);
+  }
+  updateVillageInfo();save();
+}
+
+// ── Remove villager on task undo ──
+function villageRemove(){
+  if(state.village.villagers.length===0)return;
+  const v=state.village.villagers.pop();
+  const el=ventities[v.id];
+  if(el){el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.remove();delete ventities[v.id];},500);}
+  const n=state.village.villagers.length;
+  addLog(`👋 一位村民离开…（剩${n}名）`);
+  if(n<state.village.milestone)state.village.milestone=Math.floor(n/10)*10;
+  updateVillageInfo();save();
+}
+
+// ── Milestone (every 10 villagers) ──
+function triggerMilestone(count){
+  const isZombie=Math.random()<0.5;
+  if(isZombie){
+    const z={id:uid(),x:Math.random()<0.5?-10:450,hp:3,dead:false};
+    state.village.zombies.push(z);addZombieEl(z,true);
+    addLog(`🧟 危险！${count}名村民引来了僵尸！`);
+    showBanner(`⚠️ 僵尸入侵！${count}人里程碑！`);
+    if(state.village.golems.length>0)addLog(`🤖 铁傀儡准备迎战！`);
+  } else {
+    const g={id:uid(),x:30+Math.random()*380};
+    state.village.golems.push(g);addGolemEl(g,true);
+    addLog(`🤖 村民达${count}！铁傀儡降临守护村庄！`);
+    showBanner(`🤖 铁傀儡降临！${count}名村民！`);
+  }
+  updateVillageInfo();save();
+}
+
+function addLog(msg){
+  const log=document.getElementById('event-log');if(!log)return;
+  const d=document.createElement('div');d.className='ev-line';d.textContent=msg;log.appendChild(d);
+  while(log.children.length>20)log.removeChild(log.firstChild);
+  log.scrollTop=log.scrollHeight;
+}
+function showBanner(msg){
+  const sc=document.getElementById('vscene');if(!sc)return;
+  sc.querySelectorAll('.milestone-banner').forEach(b=>b.remove());
+  const b=document.createElement('div');b.className='milestone-banner';b.textContent=msg;sc.appendChild(b);
+  setTimeout(()=>b&&b.remove(),3000);
+}
+
+// ═══════════════════════ PARENT ══════════════════════════
+function renderParent(){
+  document.getElementById('parent-date').textContent=formatDate(todayStr())+' 作业录入';
+  renderParentList();renderTemplateList();
+}
+function renderParentList(){
+  const list=document.getElementById('parent-hw-list');
+  if(state.homeworks.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">📝</div><p>还没有作业！</p></div>';return;}
+  list.innerHTML=state.homeworks.map(h=>`<div class="parent-hw-item"><span class="subject-badge subject-${h.subject}">${h.subject}</span><span class="hw-label">${h.title}${h.duration?` (${h.duration}分钟)`:''}</span><button class="del-btn" onclick="deleteHW('${h.id}')">✕</button></div>`).join('');
+}
+function addHomework(){
+  const subject=document.getElementById('new-subject').value;
+  const title=document.getElementById('new-title').value.trim();
+  const duration=parseInt(document.getElementById('new-duration').value)||0;
+  if(!title){showToast('⚠️ 请填写作业内容！');return;}
+  state.homeworks.push({id:uid(),subject,title,duration,done:false,elapsed:0});
+  document.getElementById('new-title').value='';save();renderParentList();showToast('✅ 作业已添加！');
+}
+function deleteHW(id){
+  state.homeworks=state.homeworks.filter(h=>h.id!==id);
+  if(timers[id]){clearInterval(timers[id].interval);delete timers[id];}
+  save();renderParentList();
+}
+
+// ═══════════════════════ PARSE ═══════════════════════════
+function parseHomework(){
+  const text=document.getElementById('parse-input').value.trim();if(!text){showToast('请先粘贴内容！');return;}
+  parsedItems=[];
+  const sm={'语文':['语文','语'],'数学':['数学','数'],'英语':['英语','英'],'道德':['道德','品德'],'体育':['体育','体'],'美术':['美术','美'],'音乐':['音乐','音']};
+  const lines=text.split(/[\n；;]+/).map(l=>l.trim()).filter(Boolean);
+  lines.forEach(line=>{
+    let sub='其他',con=line;
+    for(const[s,aliases]of Object.entries(sm)){for(const a of aliases){if(new RegExp(`^${a}[：:：\\s]`).test(line)){sub=s;con=line.replace(new RegExp(`^${a}[：:：\\s]`),'').trim();break;}}if(sub!=='其他')break;}
+    let dur=0;const dm=con.match(/(\d+)\s*分钟/);if(dm)dur=parseInt(dm[1]);
+    if(!dur){if(/背诵|默写|抄写/.test(con))dur=20;else if(/读|朗读|听读/.test(con))dur=15;else if(/练习册|作业本/.test(con))dur=25;else dur=15;}
+    if(con)parsedItems.push({subject:sub,title:con,duration:dur});
+  });
+  document.getElementById('parse-result-list').innerHTML=parsedItems.map((p,i)=>`<div class="parse-row"><span class="subject-badge subject-${p.subject}">${p.subject}</span><span style="flex:1;font-size:12px">${p.title}</span><span style="font-size:11px;color:#666">${p.duration}分</span><button class="mc-btn green" style="padding:3px 8px;font-size:11px" onclick="addParsedItem(${i})">+</button></div>`).join('');
+  document.getElementById('parse-preview').style.display='block';
+  showToast(`🔍 解析到 ${parsedItems.length} 项作业`);
+}
+function addParsedItem(i){
+  state.homeworks.push({id:uid(),...parsedItems[i],done:false,elapsed:0});
+  save();renderParentList();document.querySelectorAll('.parse-row')[i].style.opacity='.3';
+}
+function addAllParsed(){
+  parsedItems.forEach(p=>state.homeworks.push({id:uid(),...p,done:false,elapsed:0}));
+  save();renderParentList();document.getElementById('parse-preview').style.display='none';document.getElementById('parse-input').value='';parsedItems=[];showToast('✅ 全部添加！');
+}
+
+// ═══════════════════════ TEMPLATES ═══════════════════════
+function saveTemplate(){
+  const name=document.getElementById('template-name').value.trim();
+  if(!name||state.homeworks.length===0){showToast('⚠️ 请先添加作业并填写名称！');return;}
+  state.templates=state.templates.filter(t=>t.name!==name);
+  state.templates.push({name,homeworks:state.homeworks.map(h=>({subject:h.subject,title:h.title,duration:h.duration}))});
+  save();renderTemplateList();showToast(`💾 已保存「${name}」`);
+}
+function renderTemplateList(){
+  const list=document.getElementById('template-list');
+  if(!state.templates||state.templates.length===0){list.innerHTML='<div style="color:#555;font-size:12px;text-align:center;padding:8px">暂无模板</div>';return;}
+  list.innerHTML=state.templates.map((t,i)=>`<div class="parent-hw-item"><span class="hw-label">📁 ${t.name} (${t.homeworks.length}项)</span><button class="mc-btn blue" style="padding:4px 8px;font-size:11px" onclick="loadTemplate(${i})">载入</button><button class="del-btn" onclick="deleteTemplate(${i})">✕</button></div>`).join('');
+}
+function loadTemplate(i){const t=state.templates[i];state.homeworks=t.homeworks.map(h=>({...h,id:uid(),done:false,elapsed:0}));save();renderParentList();showToast(`✅ 已载入「${t.name}」`);}
+function deleteTemplate(i){state.templates.splice(i,1);save();renderTemplateList();}
+
+// ═══════════════════════ SYNC ════════════════════════════
+function generateCode(){
+  if(state.homeworks.length===0){showToast('⚠️ 还没有作业！');return;}
+  const data={date:todayStr(),homeworks:state.homeworks.map(h=>({subject:h.subject,title:h.title,duration:h.duration}))};
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  document.getElementById('sync-code-display').style.display='block';document.getElementById('sync-code-text').textContent=code;showToast('🔑 已生成！');
+}
+function copyCode(){const code=document.getElementById('sync-code-text').textContent;if(navigator.clipboard){navigator.clipboard.writeText(code).then(()=>showToast('📋 已复制！'));}else{const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 已复制！');}}
+function shareCode(){const code=document.getElementById('sync-code-text').textContent;if(navigator.share){navigator.share({title:'今日作业码',text:code});}else copyCode();}
+function importCode(){
+  const raw=document.getElementById('import-code').value.trim();if(!raw){showToast('⚠️ 请粘贴作业码！');return;}
+  try{const data=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!data.homeworks)throw 0;
+    if(data.date!==state.date){archiveToday(state.date);state.date=data.date;}
+    state.homeworks=data.homeworks.map(h=>({...h,id:uid(),done:false,elapsed:0}));timers={};save();
+    showView('child');renderChild();document.getElementById('import-code').value='';showToast(`✅ 导入成功！共 ${state.homeworks.length} 项！`);
+  }catch(e){showToast('❌ 作业码错误！');}
+}
+
+// ═══════════════════════ STATS ═══════════════════════════
+const ACHIEVEMENTS=[
+  {icon:'⛏️',name:'初次挖矿',desc:'完成第一项作业',check:s=>Object.values(s.history||{}).some(d=>d.some(h=>h.done))||s.homeworks.some(h=>h.done)},
+  {icon:'🔥',name:'三日连续',desc:'连续3天完成全部作业',check:s=>checkStreak(s,3)},
+  {icon:'⚡',name:'闪电完成',desc:'15分钟内完成一项',check:s=>[...Object.values(s.history||{}).flat(),...s.homeworks].some(h=>h.done&&h.elapsed&&h.elapsed<900)},
+  {icon:'🏆',name:'全力以赴',desc:'完成当天所有作业',check:s=>s.homeworks.length>0&&s.homeworks.every(h=>h.done)},
+  {icon:'💎',name:'钻石矿工',desc:'累计100 XP',check:()=>computeXP()>=100},
+  {icon:'🏘️',name:'小村庄',desc:'村庄10位村民',check:s=>(s.village?.villagers?.length||0)>=10},
+  {icon:'🤖',name:'召唤守护者',desc:'第一个铁傀儡',check:s=>(s.village?.golems?.length||0)>=1},
+  {icon:'📅',name:'一周学霸',desc:'记录7天作业',check:s=>Object.keys(s.history||{}).length>=7},
+];
+function checkStreak(s,days){const dates=Object.keys(s.history||{}).sort();let streak=0;for(let i=dates.length-1;i>=0;i--){const d=s.history[dates[i]];if(d.length>0&&d.every(h=>h.done))streak++;else break;if(streak>=days)return true;}return false;}
+function renderStats(){
+  const xp=computeXP();
+  const allD=Object.values(state.history||{});
+  const totalDone=allD.reduce((a,b)=>a+b.filter(h=>h.done).length,0)+state.homeworks.filter(h=>h.done).length;
+  const totalTime=allD.reduce((a,b)=>a+b.reduce((x,h)=>x+(h.elapsed||0),0),0)+state.homeworks.reduce((a,h)=>a+(h.elapsed||0),0);
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-num" style="color:var(--mc-gold)">${xp}</div><div class="stat-label">总 XP</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--mc-diamond)">${totalDone}</div><div class="stat-label">累计完成</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--mc-emerald)">${Object.keys(state.history||{}).length}</div><div class="stat-label">学习天数</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#FF88AA">${fmtTime(totalTime)}</div><div class="stat-label">累计时长</div></div>`;
+  document.getElementById('achievements-list').innerHTML=ACHIEVEMENTS.map(a=>{const u=a.check(state);return`<div class="achieve-item ${u?'':'locked'}"><div class="achieve-icon">${a.icon}</div><div class="achieve-info"><div class="achieve-name">${a.name}</div><div class="achieve-desc">${a.desc}</div></div>${u?'<div style="color:var(--mc-emerald);font-size:20px">✅</div>':'<div style="color:#444;font-size:20px">🔒</div>'}</div>`;}).join('');
+  const dates=Object.keys(state.history||{}).sort().reverse().slice(0,14);
+  const all=[];if(state.homeworks.length>0)all.push({date:todayStr(),items:state.homeworks});dates.forEach(d=>all.push({date:d,items:state.history[d]}));
+  const hl=document.getElementById('history-list');
+  if(all.length===0){hl.innerHTML='<div style="color:#555;text-align:center;padding:12px">暂无历史记录</div>';return;}
+  hl.innerHTML=all.map(({date,items})=>`<div class="history-day"><div class="history-day-title">📅 ${formatDate(date)} — ${items.filter(h=>h.done).length}/${items.length} 完成</div>${items.map(h=>`<div class="history-hw ${h.done?'done-h':'undone-h'}"><span class="subject-badge subject-${h.subject}" style="font-size:10px;padding:1px 6px">${h.subject}</span><span style="flex:1;margin-left:4px">${h.title}</span>${h.elapsed?`<span class="history-time">${fmtTime(h.elapsed)}</span>`:''}${h.done?'<span style="color:var(--mc-emerald)">✅</span>':'<span style="color:var(--mc-redstone)">○</span>'}</div>`).join('')}</div>`).join('');
+}
+
+// ═══════════════════════ TOAST ════════════════════════════
+function showToast(msg){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+
+// ═══════════════════════ INIT ════════════════════════════
+load();renderChild();
+</script>
+</body>
+</html>
